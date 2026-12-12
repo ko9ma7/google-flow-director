@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Flow Director — 구글 플로우 장면 연출 & 씬 이어붙이기 스튜디오</title>
+  <meta name="description" content="구글 플로우(Google Flow · Veo 3.1) 영상 제작을 위한 카테고리별 장면 연출, 카메라 무빙 프리뷰, 짧은 클립 이어붙이기(SceneBuilder) 프롬프트 생성 웹서비스" />
+  <meta property="og:title" content="Google Flow Director — 구글 플로우 장면 연출 스튜디오" />
+  <meta property="og:description" content="카테고리를 골라 원하는 장면으로 이어붙이는 구글 플로우(Veo 3.1) 무료 연출 빌더 & 시퀀스 스토리보드" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 상단 네비게이션 바 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">FLOW DIRECTOR</span>
+        <span class="brand-badge">Veo 3.1 · SceneBuilder</span>
+      </a>
+      <nav class="topnav" aria-label="주요 메뉴">
+        <a href="#builder">장면 연출 빌더</a>
+        <a href="#showcase">사진→영상 예시</a>
+        <a href="#timeline">씬 이어붙이기</a>
+        <a href="#cheatsheet">연출 공식 가이드</a>
+      </nav>
+      <div class="topbar-actions">
+        <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+          Google Flow 열기 ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 히어로 헤더 -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-eyebrow">KO9MA LAB · 무료 AI 영상 연출 워크벤치</div>
+      <h1 class="hero-title">
+        카테고리만 골라 <span class="text-amber">원하는 장면</span>으로 이어붙이는<br />
+        구글 플로우(Google Flow) 연출 스튜디오
+      </h1>
+      <p class="hero-desc">
+        막연한 한 줄 프롬프트 대신 <strong>샷 사이즈 · 카메라 무빙 · 조명 · 오디오 · 씬 연결 기법</strong>을 조합하세요.
+        사진을 뷰파인더 공간에 올려 카메라 움직임을 미리 확인하고, 8초 클립 여러 개를 영화처럼 이어붙이는 프롬프트를 원클릭으로 복사할 수 있습니다.
+      </p>
+      <div class="hero-quick-bar">
+        <span class="quick-label">빠른 프리셋 체험:</span>
+        <button type="button" class="preset-pill" data-preset="cafe">☕ 비 오는 카페 3컷</button>
+        <button type="button" class="preset-pill" data-preset="product">🎧 제품 광고 스튜디오</button>
+        <button type="button" class="preset-pill" data-preset="city">🌃 야간 서울 추적씬</button>
+        <button type="button" class="preset-pill" data-preset="reset">↺ 초기화</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 메인 인터랙티브 스튜디오: 카테고리 빌더 + 뷰파인더 프리뷰 -->
+  <main id="builder" class="studio-section">
+    <div class="container studio-grid">
+      <!-- 왼쪽: 카테고리 선택 패널 -->
+      <div class="builder-panel">
+        <div class="panel-header">
+          <div>
+            <h2>1. 장면 연출 카테고리 선택</h2>
+            <p class="panel-sub">원하는 옵션을 클릭하면 오른쪽 뷰파인더와 영문 프롬프트에 즉시 반영됩니다.</p>
+          </div>
+          <button type="button" id="btnRandomize" class="btn btn-ghost btn-sm">🎲 랜덤 조합</button>
+        </div>
+
+        <!-- Step A: 구글 플로우 제작 모드 -->
+        <div class="category-block">
+          <div class="cat-title-row">
+            <span class="cat-step">MODE</span>
+            <h3>구글 플로우 제작 방식</h3>
+          </div>
+          <div id="modeChips" class="chip-grid mode-grid"></div>
+          <div id="modeGuideBox" class="mode-guide-box"></div>
+        </div>
+
+        <!-- Step B: 피사체 & 행동 직접 입력 -->
+        <div class="category-block">
+          <div class="cat-title-row">
+            <span class="cat-step">SUBJECT</span>
+            <h3>피사체 &amp; 핵심 동작 (한글 또는 영문)</h3>
+          </div>
+          <div class="input-row">
+            <input
+              type="text"
+              id="subjectInput"
+              class="text-input"
+              placeholder="예: A barista slowly pouring hot water over freshly ground coffee in a glass dripper"
+              value="A barista in a dark linen apron slowly pouring hot water over freshly ground coffee in a glass dripper"
+            />
+          </div>
+          <div class="input-helper">
+            <span>💡 팁: 피사체는 구체적인 행동(pouring, walking, turning head)과 함께 적으면 Veo 3.1 반응이 훨씬 자연스럽습니다.</span>
+          </div>
+        </div>
+
+        <!-- Step C: 6대 연출 카테고리 동적 렌더링 -->
+        <div id="categoryContainer" class="categories-stack"></div>
+      </div>
+
+      <!-- 오른쪽: 고정 뷰파인더 프리뷰 + 생성된 프롬프트 -->
+      <aside class="preview-panel">
+        <div class="sticky-wrap">
+          <!-- 뷰파인더 영역 -->
+          <div class="viewfinder-card">
+            <div class="vf-topbar">
+              <div class="vf-status">
+                <span class="rec-dot"></span>
+                <span id="vfModeLabel">FRAMES TO VIDEO</span>
+                <span class="vf-sep">|</span>
+                <span id="vfCameraLabel">Slow Dolly In</span>
+              </div>
+              <div class="vf-aspect-group" role="group" aria-label="화면 비율">
+                <button type="button" class="aspect-btn active" data-aspect="16-9">16:9</button>
+                <button type="button" class="aspect-btn" data-aspect="9-16">9:16 쇼츠</button>
+                <button type="button" class="aspect-btn" data-aspect="1-1">1:1</button>
+              </div>
+            </div>
+
+            <!-- 실제 사진 공간 + 모션 시뮬레이터 -->
+            <div id="vfStage" class="vf-stage aspect-16-9">
+              <img
+                id="vfImage"
+                src="./assets/images/scene-cafe-1.jpg"
+                alt="선택된 기준 키프레임 사진"
+                class="vf-image"
+              />
+              <!-- 카메라 가이드 오버레이 (3분할선 + 중앙 크로스헤어) -->
+              <div class="vf-grid-overlay" aria-hidden="true">
+                <div class="vf-crosshair"></div>
+              </div>
+              <!-- 하단 메타데이터 HUD -->
+              <div class="vf-hud">
+                <span id="vfShotBadge" class="hud-tag">Wide Establishing</span>
+                <span id="vfLightBadge" class="hud-tag">Warm Tungsten &amp; Rain</span>
+                <span id="vfDurationBadge" class="hud-tag hud-amber">8s · Veo 3.1</span>
+              </div>
+            </div>
+
+            <!-- 사진 교체 및 모션 재생 컨트롤 -->
+            <div class="vf-controls">
+              <div class="vf-btn-group">
+                <button type="button" id="btnToggleMotion" class="btn btn-amber btn-sm">
+                  ▶ 카메라 무빙 미리보기
+                </button>
+                <label class="btn btn-outline btn-sm upload-label">
+                  📷 내 사진 넣기
+                  <input type="file" id="imageUploadInput" accept="image/*" hidden />
+                </label>
+              </div>
+              <div class="vf-sample-thumbs" aria-label="기본 예시 사진 선택">
+                <button type="button" class="thumb-btn active" data-img="./assets/images/scene-cafe-1.jpg" title="카페 와이드샷">
+                  <img src="./assets/images/scene-cafe-1.jpg" alt="카페 1" />
+                </button>
+                <button type="button" class="thumb-btn" data-img="./assets/images/scene-cafe-2.jpg" title="커피 매크로">
+                  <img src="./assets/images/scene-cafe-2.jpg" alt="카페 2" />
+                </button>
+                <button type="button" class="thumb-btn" data-img="./assets/images/scene-product-1.jpg" title="제품 스튜디오">
+                  <img src="./assets/images/scene-product-1.jpg" alt="제품 1" />
+                </button>
+                <button type="button" class="thumb-btn" data-img="./assets/images/scene-product-2.jpg" title="제품 매크로">
+                  <img src="./assets/images/scene-product-2.jpg" alt="제품 2" />
+                </button>
+                <button type="button" class="thumb-btn" data-img="./assets/images/scene-city-1.jpg" title="서울 야간 골목">
+                  <img src="./assets/images/scene-city-1.jpg" alt="야간 1" />
+                </button>
+                <button type="button" class="thumb-btn" data-img="./assets/images/scene-city-2.jpg" title="창가 인물">
+                  <img src="./assets/images/scene-city-2.jpg" alt="야간 2" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 생성된 Google Flow 프롬프트 카드 -->
+          <div class="prompt-card">
+            <div class="prompt-header">
+              <div>
+                <h3>조합된 Google Flow 프롬프트</h3>
+                <span class="prompt-formula">공식: [샷/카메라] + [피사체/동작] + [분위기/조명] + [오디오]</span>
+              </div>
+              <span id="promptWordCount" class="word-count">0 words</span>
+            </div>
+
+            <pre id="outputPromptEn" class="prompt-box"></pre>
+
+            <div class="prompt-ko-summary">
+              <span class="ko-label">한글 연출 요약</span>
+              <p id="outputPromptKo"></p>
+            </div>
+
+            <div id="continuityTipBox" class="continuity-tip"></div>
+
+            <div class="prompt-actions">
+              <button type="button" id="btnCopyPrompt" class="btn btn-amber">
+                📋 영문 프롬프트 복사
+              </button>
+              <button type="button" id="btnAddToTimeline" class="btn btn-outline">
+                ＋ 타임라인 씬으로 추가
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- 섹션 2: 사진 → 플로우 영상 연출 실전 예시 (멀티-씬 스토리보드) -->
+  <section id="showcase" class="showcase-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">REAL WORKFLOW SHOWCASE</span>
+        <h2>사진을 넣고 플로우로 이어붙이는 실전 연출 3가지</h2>
+        <p>
+          단독 8초 클립을 넘어, <strong>사진(키프레임) 2장을 배치하고 어떤 연출 지시어로 다음 장면을 자연스럽게 이어붙이는지</strong> 실제 시퀀스 예시로 확인하세요.
+          각 씬의 <strong>[빌더로 불러오기]</strong>를 누르면 위 스튜디오에 즉시 세팅됩니다.
+        </p>
+      </div>
+
+      <div id="showcaseTabs" class="showcase-tabs"></div>
+      <div id="showcaseContent" class="showcase-content"></div>
+    </div>
+  </section>
+
+  <!-- 섹션 3: 나만의 멀티-씬 이어붙이기 타임라인 -->
+  <section id="timeline" class="timeline-section">
+    <div class="container">
+      <div class="section-head-inline">
+        <div>
+          <span class="section-tag">SCENEBUILDER TIMELINE</span>
+          <h2>내 영상 이어붙이기 타임라인 (<span id="timelineCount">0</span> 씬)</h2>
+          <p>위 빌더에서 조합한 장면을 순서대로 쌓아 16초~32초짜리 멀티-씬 연출 대본으로 한 번에 복사하세요.</p>
+        </div>
+        <div class="timeline-head-actions">
+          <button type="button" id="btnCopyAllTimeline" class="btn btn-amber btn-sm">📋 전체 시퀀스 일괄 복사</button>
+          <button type="button" id="btnClearTimeline" class="btn btn-ghost btn-sm">🗑 비우기</button>
+        </div>
+      </div>
+
+      <div id="timelineTrack" class="timeline-track"></div>
+    </div>
+  </section>
+
+  <!-- 섹션 4: 구글 플로우 8초 클립 이어붙이기 핵심 치트시트 -->
+  <section id="cheatsheet" class="cheat-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-tag">DIRECTING PLAYBOOK</span>
+        <h2>구글 플로우에서 어색하지 않게 이어붙이는 4가지 원칙</h2>
+      </div>
+      <div class="cheat-grid">
+        <article class="cheat-card">
+          <div class="cheat-num">01</div>
+          <h3>카메라 무빙은 1컷에 딱 1개만</h3>
+          <p>
+            "줌인하면서 동시에 360도 회전하고 팬으로 이동해 줘"처럼 동작을 겹치면 화면이 뭉개집니다.
+            <strong>Slow Dolly In</strong> 또는 <strong>Smooth Lateral Tracking</strong>처럼 주 움직임 1개만 맨 앞에 못 박으세요.
+          </p>
+        </article>
+        <article class="cheat-card">
+          <div class="cheat-num">02</div>
+          <h3>마지막 프레임 캡처 → Frames to Video</h3>
+          <p>
+            Scene 1 영상이 끝나기 직전 마지막 프레임을 저장해 Scene 2의 <strong>Start Frame(시작 사진)</strong>으로 넣으면,
+            조명과 배경이 튀지 않고 8초 + 8초 = 16초로 부드럽게 이어집니다.
+          </p>
+        </article>
+        <article class="cheat-card">
+          <div class="cheat-num">03</div>
+          <h3>인물·제품 고정은 Ingredients to Video</h3>
+          <p>
+            장소가 바뀌는데 주인공 얼굴이나 제품 디자인이 유지되어야 한다면,
+            <strong>캐릭터 사진 + 제품 사진 + 배경 사진(최대 3장)</strong>을 재료로 넣어 일관성을 고정하세요.
+          </p>
+        </article>
+        <article class="cheat-card">
+          <div class="cheat-num">04</div>
+          <h3>오디오는 3중 레이어로 구체화</h3>
+          <p>
+            "자연 소리"처럼 뭉뚱그리지 말고 <code>Audio: rain tapping on glass, kettle pouring water, distant soft jazz</code>처럼
+            <strong>배경음 + 메인 효과음 + 디테일 소리</strong> 3가지를 나열하면 영화 사운드가 나옵니다.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 푸터 -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>KO9MA LAB · Google Flow Director</strong>
+        <p>구글 플로우(Veo 3.1 · SceneBuilder) 장면 연출 &amp; 멀티-씬 프롬프트 빌더</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://blog.naver.com/ko9ma7" target="_blank" rel="noopener noreferrer">KO9MA LAB 블로그</a>
+        <a href="https://github.com/ko9ma7/google-flow-director" target="_blank" rel="noopener noreferrer">GitHub 저장소</a>
+        <a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Google Flow 공식</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
